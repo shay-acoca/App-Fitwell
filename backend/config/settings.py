@@ -9,13 +9,20 @@ import dj_database_url
 # -----------------------------------------------------------------------------
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Secret key (keep secret in production!)
-SECRET_KEY = config('SECRET_KEY', default='django-insecure-fitwell-dev-key-change-in-production-2026-very-long-secret-key-for-security')
-
 # Debug mode: True for dev, False for prod
 # Force DEBUG=False on Render no matter what (security: never show traceback in prod)
 _FORCE_PRODUCTION = bool(os.environ.get('RENDER'))
 DEBUG = False if _FORCE_PRODUCTION else config('DEBUG', default=True, cast=bool)
+
+# Secret key. It signs sessions, password-reset links and API tokens (SimpleJWT
+# uses it by default), so production must never fall back to a value that is
+# published in this repository.
+SECRET_KEY = config('SECRET_KEY', default='')
+if not SECRET_KEY:
+    if _FORCE_PRODUCTION:
+        from django.core.exceptions import ImproperlyConfigured
+        raise ImproperlyConfigured('SECRET_KEY is not set. Add it in Render > Environment (50+ random characters).')
+    SECRET_KEY = 'django-insecure-local-development-only-never-use-in-production'
 
 # -----------------------------------------------------------------------------
 # SECURITY, CORS & CSRF
