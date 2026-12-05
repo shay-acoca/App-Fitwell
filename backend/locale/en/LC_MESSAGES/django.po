@@ -3768,3 +3768,21 @@ msgstr "Session completed successfully! 🎉"
 
 #~ msgid "Sur ton téléphone, ton ordi, où tu veux"
 #~ msgstr "On your phone, your computer, anywhere"
+
+msgid "Essayer la démo, sans inscription"
+msgstr "Try the demo, no sign-up"
+
+msgid "Un compte privé déjà rempli, supprimé au bout de 24 heures."
+msgstr "A private, pre-filled account, deleted after 24 hours."
+
+msgid "Trop de démos lancées depuis ce réseau. Réessaie dans une heure."
+msgstr "Too many demos started from this network. Try again in an hour."
+
+msgid "Bienvenue dans la démo ! Ce compte est privé et sera supprimé dans 24 heures."
+msgstr "Welcome to the demo! This account is private and will be deleted in 24 hours."
+
+msgid "Les commentaires sont désactivés en mode démo."
+msgstr "Comments are turned off in the demo."
+
+msgid "Mode démo : compte privé, supprimé 24 heures après sa création."
+msgstr "Demo mode: private account, deleted 24 hours after it was created."

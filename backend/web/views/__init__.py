@@ -1,5 +1,5 @@
 from .static import home, tools_view, legal_view, about_view, custom_404, custom_500
-from .auth import login_view, logout_view, register_view, profile_view, edit_profile, change_password, delete_account
+from .auth import login_view, logout_view, demo_login, register_view, profile_view, edit_profile, change_password, delete_account
 from .dashboard import dashboard_view, analytics_view, leaderboard_view
 from .planner import planner_view, custom_planner_view, delete_custom_event, complete_custom_event
 from .content import exercise_library, exercise_detail, recipe_list, recipe_detail, blog_list, article_detail, delete_comment, like_article
