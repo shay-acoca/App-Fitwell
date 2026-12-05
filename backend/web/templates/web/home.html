@@ -30,6 +30,15 @@
                     {% trans "Lire nos conseils" %}
                 </a>
             </div>
+            {% if not user.is_authenticated %}
+            <form action="{% url 'demo_login' %}" method="POST" class="mt-4">
+                {% csrf_token %}
+                <button type="submit" class="text-[11px] font-black uppercase tracking-widest text-tse_text underline underline-offset-4 decoration-tse_accent decoration-2 hover:text-tse_accent transition-colors" data-testid="demo-button">
+                    {% trans "Essayer la démo, sans inscription" %} →
+                </button>
+                <p class="mt-2 text-xs text-tse_muted">{% trans "Un compte privé déjà rempli, supprimé au bout de 24 heures." %}</p>
+            </form>
+            {% endif %}
         </div>
 
         <div class="relative aspect-square rounded-tse-card overflow-hidden shadow-soft transform rotate-2">

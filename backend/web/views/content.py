@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from api.services.demo import is_demo_user
 from django.contrib import messages
 from django.utils.translation import gettext as _
 from web.forms import CommentForm
@@ -155,6 +156,10 @@ def article_detail(request, slug):
     if request.method == 'POST':
         if not request.user.is_authenticated:
             return redirect('login')
+        if is_demo_user(request.user):
+            # Comments are public: demo visitors can read them but not post.
+            messages.info(request, _("Les commentaires sont désactivés en mode démo."))
+            return redirect('article_detail', slug=slug)
             
         form = CommentForm(request.POST)
         if form.is_valid():

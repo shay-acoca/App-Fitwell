@@ -2,7 +2,7 @@
 
 > Full-stack fitness and wellness platform built with Django. Junior developer portfolio project by [Shay Acoca](https://github.com/shay-acoca), trained at HackerU.
 
-**Live demo:** https://app-fitwell.onrender.com (free hosting, the first request can take up to a minute)
+**Live demo:** https://app-fitwell.onrender.com (free hosting, the first request can take up to a minute). Click **Try the demo, no sign-up**: you get a private account already filled with three weeks of activity, deleted after 24 hours.
 
 ## Overview
 
@@ -37,7 +37,13 @@ cd backend
 python manage.py test
 ```
 
-58 automated tests cover the API and the main web flows. They also run on every push through GitHub Actions.
+73 automated tests cover the API, the main web flows, the demo accounts and the protection of default accounts. They also run on every push through GitHub Actions.
+
+## Security notes
+
+- Production refuses to start without `SECRET_KEY` (it signs sessions, password-reset links and JWTs).
+- No default administrator: `seed_db` creates the `admin` superuser only from the `ADMIN_PASSWORD` variable, and `secure_defaults` (run at every deploy) disables any account still using a password published in this repository.
+- The public demo uses one temporary account per visitor instead of a shared login; demo accounts cannot post public comments.
 
 ## Known limitations
 
@@ -137,7 +143,7 @@ python3 manage.py seed_badges      # 20 badges
 python3 manage.py seed_recipes     # 10 recipes
 python3 manage.py seed_programs    # 3 programs
 python3 manage.py seed_shop        # 8 products
-python3 manage.py seed_demo_user   # Demo user
+python3 manage.py seed_demo_user   # Shared demo user (local development only)
 python3 manage.py sync_content     # Images, exercise instructions, recipe steps
 
 python3 manage.py compilemessages

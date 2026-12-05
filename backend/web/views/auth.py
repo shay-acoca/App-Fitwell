@@ -8,8 +8,13 @@ from django.core.mail import send_mail
 from django.conf import settings
 from django.urls import reverse
 from web.forms import CustomUserCreationForm, CustomAuthenticationForm, UserUpdateForm, CustomPasswordChangeForm
+from django.core.cache import cache
 from api.models import User
 from api.services.gamification import check_and_award_badges
+from api.services.demo import create_demo_user
+from api.signals import get_client_ip
+
+DEMO_STARTS_PER_HOUR = 10
 
 def login_view(request):
     """
@@ -30,6 +35,25 @@ def login_view(request):
     else:
         form = CustomAuthenticationForm()
     return render(request, 'web/login.html', {'form': form})
+
+@require_POST
+def demo_login(request):
+    """
+    One-click demo: creates a private, pre-filled account for this visitor
+    and signs them in. The account is deleted 24 hours later.
+    """
+    key = f"demo-starts:{get_client_ip(request) or 'unknown'}"
+    started = cache.get(key, 0)
+    if started >= DEMO_STARTS_PER_HOUR:
+        messages.error(request, _("Trop de démos lancées depuis ce réseau. Réessaie dans une heure."))
+        return redirect('login')
+    cache.set(key, started + 1, 3600)
+    if request.user.is_authenticated:
+        logout(request)
+    user = create_demo_user()
+    login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+    messages.success(request, _("Bienvenue dans la démo ! Ce compte est privé et sera supprimé dans 24 heures."))
+    return redirect('dashboard')
 
 @require_POST
 def logout_view(request):

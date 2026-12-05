@@ -2491,3 +2491,21 @@ msgstr "Cette séance est déjà terminée."
 
 msgid "Séance terminée avec succès ! 🎉"
 msgstr "Séance terminée avec succès ! 🎉"
+
+msgid "Essayer la démo, sans inscription"
+msgstr "Essayer la démo, sans inscription"
+
+msgid "Un compte privé déjà rempli, supprimé au bout de 24 heures."
+msgstr "Un compte privé déjà rempli, supprimé au bout de 24 heures."
+
+msgid "Trop de démos lancées depuis ce réseau. Réessaie dans une heure."
+msgstr "Trop de démos lancées depuis ce réseau. Réessaie dans une heure."
+
+msgid "Bienvenue dans la démo ! Ce compte est privé et sera supprimé dans 24 heures."
+msgstr "Bienvenue dans la démo ! Ce compte est privé et sera supprimé dans 24 heures."
+
+msgid "Les commentaires sont désactivés en mode démo."
+msgstr "Les commentaires sont désactivés en mode démo."
+
+msgid "Mode démo : compte privé, supprimé 24 heures après sa création."
+msgstr "Mode démo : compte privé, supprimé 24 heures après sa création."

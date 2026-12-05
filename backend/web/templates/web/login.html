@@ -64,6 +64,14 @@
             </div>
         </form>
         
+        <form action="{% url 'demo_login' %}" method="POST" class="mt-6">
+            {% csrf_token %}
+            <button type="submit" class="w-full py-4 rounded-tse-pill border-2 border-tse_accent text-[10px] font-black uppercase tracking-widest hover:bg-tse_accent hover:text-white transition-all">
+                {% trans "Essayer la démo, sans inscription" %}
+            </button>
+            <p class="mt-2 text-center text-xs text-tse_muted">{% trans "Un compte privé déjà rempli, supprimé au bout de 24 heures." %}</p>
+        </form>
+
         <div class="text-center mt-8">
             <p class="text-tse_muted text-[10px] font-bold uppercase tracking-widest">{% trans "Pas encore membre ?" %} <a href="{% url 'register' %}" class="text-tse_text hover:text-tse_accent font-black transition-colors">{% trans "Commencer l'expérience" %}</a></p>
         </div>
