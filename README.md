@@ -307,7 +307,7 @@ git push origin main
 2. Render Dashboard
    - https://dashboard.render.com
    - New + -> Web Service
-   - Repository: Sy2force/App-Fitwell
+   - Repository: shay-acoca/App-Fitwell
    - Branch: main
    - Root Directory: backend
    - Build Command: ./build.sh
@@ -319,11 +319,12 @@ git push origin main
    - RENDER: True
    - SECRET_KEY: (auto generated)
    - ALLOWED_HOSTS: .onrender.com
-   - CSRF_TRUSTED_ORIGINS: https://.onrender.com
+   - CSRF_TRUSTED_ORIGINS: https://*.onrender.com
 
-4. Database
-   - Create a PostgreSQL database
-   - Connect DATABASE_URL
+4. Database (free, no expiry)
+   - Create a free project on [Neon](https://neon.tech) (PostgreSQL)
+   - Set DATABASE_URL to its connection string (`sslmode=require`)
+   - Render's free Postgres expires after 30 days, so it is not used
 
 5. Wait 5-10 minutes for deployment
 
