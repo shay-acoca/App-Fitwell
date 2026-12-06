@@ -125,11 +125,12 @@ class UserBadge(models.Model):
 
 # Signal to create UserStats automatically
 @receiver(post_save, sender=User)
-def create_user_stats(sender, instance, created, **kwargs):
-    if created:
+def create_user_stats(sender, instance, created, raw=False, **kwargs):
+    # raw: the row comes from loaddata, which also loads its stats.
+    if created and not raw:
         UserStats.objects.create(user=instance)
 
 @receiver(post_save, sender=User)
-def save_user_stats(sender, instance, **kwargs):
-    if hasattr(instance, 'stats'):
+def save_user_stats(sender, instance, raw=False, **kwargs):
+    if not raw and hasattr(instance, 'stats'):
         instance.stats.save()
