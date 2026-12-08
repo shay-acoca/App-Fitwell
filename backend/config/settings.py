@@ -278,8 +278,16 @@ STATICFILES_DIRS = [
     BASE_DIR / 'web' / 'static',
 ]
 # WhiteNoise Storage - Simplified for production
+# Django 5.1+ configures storage through STORAGES (STATICFILES_STORAGE was removed).
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        if DEBUG
+        else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    },
+}
 if not DEBUG:
-    STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
     WHITENOISE_USE_FINDERS = True
 
 MEDIA_URL = 'media/'
