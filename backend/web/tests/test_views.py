@@ -457,3 +457,20 @@ class PostOnlyActionTests(TestCase):
         self.client.force_login(self.user)
         self.assertEqual(self.client.get(reverse('logout')).status_code, 405)
         self.assertEqual(self.client.post(reverse('logout')).status_code, 302)
+
+
+class FavoriteRedirectTests(TestCase):
+    """After adding or removing a favorite, only a same-site Referer is followed."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(username='fav_redirect', email='fav@example.com', password='Strong-pass-123')
+        self.client.force_login(self.user)
+
+    def test_external_referer_goes_home(self):
+        from web.views.favorites import _back
+        from django.test import RequestFactory
+        rf = RequestFactory()
+        evil = rf.post('/', HTTP_REFERER='https://evil.example/phish', HTTP_HOST='testserver')
+        self.assertEqual(_back(evil), '/')
+        same = rf.post('/', HTTP_REFERER='http://testserver/recipes/', HTTP_HOST='testserver')
+        self.assertEqual(_back(same), 'http://testserver/recipes/')

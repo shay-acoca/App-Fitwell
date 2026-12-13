@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+import logging
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils.translation import gettext as _
@@ -9,6 +10,8 @@ from web.forms import CustomWorkoutForm
 from api.models import Exercise, WorkoutSession, ExerciseSet, DailyLog, Recipe
 from api.services.gamification import check_and_award_badges
 from django.utils import timezone
+
+logger = logging.getLogger(__name__)
 
 @login_required(login_url='login')
 def workout_setup_view(request):
@@ -269,8 +272,9 @@ def add_set_to_session(request, session_id):
             },
             'total_sets': session.sets.count()
         })
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=400)
+    except Exception:
+        logger.exception('add_exercise_set failed')
+        return JsonResponse({'error': 'The set could not be saved. Check the values and try again.'}, status=400)
 
 @login_required(login_url='login')
 @require_POST
