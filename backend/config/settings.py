@@ -378,6 +378,8 @@ if 'test' in sys.argv:
 # Web login form: lock an IP + email pair after this many failures, for this long.
 LOGIN_MAX_FAILURES = config('LOGIN_MAX_FAILURES', default=5, cast=int)
 LOGIN_LOCKOUT_SECONDS = config('LOGIN_LOCKOUT_SECONDS', default=900, cast=int)
+# Per-account limit, whatever the client IP (X-Forwarded-For can be forged): see web/login_guard.py.
+LOGIN_MAX_FAILURES_PER_ACCOUNT = config('LOGIN_MAX_FAILURES_PER_ACCOUNT', default=20, cast=int)
 
 # -----------------------------------------------------------------------------
 # CONFIGURATION JWT (Tokens)

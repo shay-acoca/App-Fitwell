@@ -101,7 +101,7 @@ python manage.py test api web
 
 <div dir="rtl">
 
-83 בדיקות מכסות את ה-API, הדפים העיקריים, חשבונות הדמו וההגנה על חשבונות ברירת מחדל. GitHub Actions מריץ אותן בכל push, ו-CodeQL סורק את קוד ה-Python וה-JavaScript.
+90 בדיקות מכסות את ה-API, הדפים העיקריים, חשבונות הדמו וההגנה על חשבונות ברירת מחדל. GitHub Actions מריץ אותן בכל push, ו-CodeQL סורק את קוד ה-Python וה-JavaScript.
 
 ## מצב הפרויקט
 

@@ -83,7 +83,7 @@ cd backend
 python manage.py test api web
 ```
 
-83 tests couvrent l'API, les principales pages, les comptes de démo et la protection des comptes par défaut. GitHub Actions les lance à chaque push, et CodeQL analyse le code Python et JavaScript.
+90 tests couvrent l'API, les principales pages, les comptes de démo et la protection des comptes par défaut. GitHub Actions les lance à chaque push, et CodeQL analyse le code Python et JavaScript.
 
 ## État du projet
 

@@ -119,3 +119,71 @@ class ProductionGuardTests(TestCase):
     def test_starts_with_a_secret_key(self):
         result = self._import_settings(DEBUG='False', SECRET_KEY='x' * 64)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+
+class SpoofedForwardedForTests(APITestCase):
+    """A client can put anything in X-Forwarded-For: changing it must not reset the lockout."""
+
+    def setUp(self):
+        caches['shared'].clear()
+        User.objects.create_user(username='walker', email='walker@example.com', password='Correct-Horse-42')
+
+    @override_settings(LOGIN_MAX_FAILURES=50, LOGIN_MAX_FAILURES_PER_ACCOUNT=3)
+    def test_web_login_account_lock_ignores_forwarded_for(self):
+        url = reverse('login')
+        for i in range(3):
+            self.client.post(url, {'username': 'walker@example.com', 'password': 'wrong'},
+                             HTTP_X_FORWARDED_FOR=f'203.0.113.{i}')
+        response = self.client.post(url, {'username': 'walker@example.com', 'password': 'Correct-Horse-42'},
+                                    HTTP_X_FORWARDED_FOR='198.51.100.7')
+        self.assertEqual(response.status_code, 429)
+
+    @override_settings(LOGIN_MAX_FAILURES=50, LOGIN_MAX_FAILURES_PER_ACCOUNT=3)
+    def test_api_login_account_lock_ignores_forwarded_for(self):
+        url = reverse('api:token_obtain_pair')
+        codes = [self.client.post(url, {'email': 'walker@example.com', 'password': 'wrong'},
+                                  HTTP_X_FORWARDED_FOR=f'203.0.113.{i}').status_code for i in range(3)]
+        self.assertTrue(all(code in (400, 401) for code in codes), codes)
+        locked = self.client.post(url, {'email': 'walker@example.com', 'password': 'Correct-Horse-42'},
+                                  HTTP_X_FORWARDED_FOR='198.51.100.8')
+        self.assertEqual(locked.status_code, 429)
+
+    @override_settings(LOGIN_MAX_FAILURES=50, LOGIN_MAX_FAILURES_PER_ACCOUNT=3)
+    def test_successful_api_login_resets_the_account_counter(self):
+        url = reverse('api:token_obtain_pair')
+        for _ in range(2):
+            self.client.post(url, {'email': 'walker@example.com', 'password': 'wrong'})
+        ok = self.client.post(url, {'email': 'walker@example.com', 'password': 'Correct-Horse-42'})
+        self.assertEqual(ok.status_code, 200)
+        for _ in range(2):
+            self.client.post(url, {'email': 'walker@example.com', 'password': 'wrong'})
+        again = self.client.post(url, {'email': 'walker@example.com', 'password': 'Correct-Horse-42'})
+        self.assertEqual(again.status_code, 200)
+
+
+class EmailLoginTests(APITestCase):
+    """The JWT endpoint accepts an email (documented behaviour) or a username."""
+
+    def setUp(self):
+        caches['shared'].clear()
+        User.objects.create_user(username='hiker', email='hiker@example.com', password='Correct-Horse-42')
+        self.url = reverse('api:token_obtain_pair')
+
+    def test_login_with_email(self):
+        response = self.client.post(self.url, {'email': 'Hiker@Example.com', 'password': 'Correct-Horse-42'}, format='json')
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertIn('access', response.data)
+
+    def test_login_with_username_still_works(self):
+        response = self.client.post(self.url, {'username': 'hiker', 'password': 'Correct-Horse-42'}, format='json')
+        self.assertEqual(response.status_code, 200)
+
+    def test_unknown_email_and_wrong_password_look_the_same(self):
+        unknown = self.client.post(self.url, {'email': 'nobody@example.com', 'password': 'x'}, format='json')
+        wrong = self.client.post(self.url, {'email': 'hiker@example.com', 'password': 'x'}, format='json')
+        self.assertEqual(unknown.status_code, wrong.status_code)
+        self.assertEqual(unknown.data, wrong.data)
+
+    def test_missing_identifier_is_rejected(self):
+        response = self.client.post(self.url, {'password': 'Correct-Horse-42'}, format='json')
+        self.assertEqual(response.status_code, 400)

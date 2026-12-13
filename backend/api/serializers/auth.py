@@ -4,17 +4,26 @@ from api.models import User, UserStats
 
 
 class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
-    def validate(self, attrs):
-        email = attrs.get('email')
-        password = attrs.get('password')
+    """
+    JWT login with an email (or the username, as before) and a password.
+    The parent serializer declares the username as a required field, so an
+    email-only request used to fail with "username: This field is required".
+    An unknown email is passed on as the username: authentication then fails
+    with the same message as a wrong password, without revealing which one.
+    """
+    email = serializers.EmailField(required=False, write_only=True)
 
-        if email and password:
-            try:
-                user = User.objects.get(email=email)
-                attrs['username'] = user.username
-            except User.DoesNotExist:
-                pass
-        
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields[self.username_field].required = False
+
+    def validate(self, attrs):
+        email = attrs.pop('email', None)
+        if email and not attrs.get(self.username_field):
+            user = User.objects.filter(email__iexact=email).first()
+            attrs[self.username_field] = user.get_username() if user else email
+        if not attrs.get(self.username_field):
+            raise serializers.ValidationError({'email': ['This field is required.']})
         return super().validate(attrs)
 
 
