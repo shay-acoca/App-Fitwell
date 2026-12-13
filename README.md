@@ -83,7 +83,7 @@ cd backend
 python manage.py test api web
 ```
 
-90 tests cover the API (including login by email or username), the main web pages, the demo accounts, the protection of default accounts, rate limits, the login lockout (per IP and per account, so a forged X-Forwarded-For header does not bypass it) and the API schema. GitHub Actions runs them on every push, checks the production settings (`check --deploy`), builds the Docker image and starts the compose stack; CodeQL scans the Python and JavaScript code.
+91 tests cover the API (including login by email or username), the main web pages, the redirect after adding a favourite, the demo accounts, the protection of default accounts, rate limits, the login lockout (per IP and per account, so a forged X-Forwarded-For header does not bypass it) and the API schema. GitHub Actions runs them on every push, checks the production settings (`check --deploy`), builds the Docker image and starts the compose stack; CodeQL scans the Python and JavaScript code.
 
 **Security:** login is limited to 5 attempts per minute and registration to 10 per hour per IP on the API; the web login form locks an IP + email pair for 15 minutes after 5 failures. Counters are shared by all gunicorn workers (database cache).
 
