@@ -327,4 +327,4 @@ console.log(await articles.json());
 
 ---
 
-© 2026 FitWell Systems Inc.
+© 2026 Shay Acoca — FitWell is a portfolio project, not a company.
