@@ -1,3 +1,4 @@
+from urllib.parse import urlparse
 """
 Management command qui garantit que CHAQUE article, recette et exercice
 a une image Unsplash UNIQUE (plus de doublons).
@@ -161,6 +162,11 @@ def assign_unique(pool: list, count_needed: int) -> list:
     return urls
 
 
+def _is_unsplash(url):
+    host = (urlparse(url).hostname or '').lower()
+    return host == 'unsplash.com' or host.endswith('.unsplash.com')
+
+
 class Command(BaseCommand):
     help = "Assigne une image Unsplash UNIQUE à chaque article, recette, exercice"
 
@@ -183,7 +189,7 @@ class Command(BaseCommand):
                 a.image = url
                 a.save(update_fields=['image'])
                 updated += 1
-            elif a.image and 'unsplash.com' in a.image:
+            elif a.image and _is_unsplash(a.image):
                 # Remplace seulement si déjà Unsplash (pour éviter d'écraser URLs custom)
                 a.image = url
                 a.save(update_fields=['image'])
