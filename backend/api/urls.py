@@ -1,11 +1,7 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView,
-)
 from .views import (ArticleViewSet, CommentViewSet, CategoryViewSet, UserViewSet,
-                    WellnessPlanViewSet, EmailTokenObtainPairView, WorkoutSessionViewSet,
+                    WellnessPlanViewSet, EmailTokenObtainPairView, ThrottledTokenRefreshView, WorkoutSessionViewSet,
                     ExerciseSetViewSet, ExerciseViewSet, TagViewSet, RecipeViewSet)
 
 app_name = 'api'
@@ -26,5 +22,5 @@ urlpatterns = [
     path('', include(router.urls)),
     path('register/', UserViewSet.as_view({'post': 'register'}), name='register'),
     path('token/', EmailTokenObtainPairView.as_view(), name='token_obtain_pair'),
-    path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('token/refresh/', ThrottledTokenRefreshView.as_view(), name='token_refresh'),
 ]

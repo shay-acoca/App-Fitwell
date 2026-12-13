@@ -2509,3 +2509,7 @@ msgstr "Les commentaires sont désactivés en mode démo."
 
 msgid "Mode démo : compte privé, supprimé 24 heures après sa création."
 msgstr "Mode démo : compte privé, supprimé 24 heures après sa création."
+
+#: web/views/auth.py
+msgid "Trop de tentatives échouées. Réessaie dans 15 minutes."
+msgstr "Trop de tentatives échouées. Réessaie dans 15 minutes."

@@ -6,6 +6,7 @@ from django.conf.urls.i18n import i18n_patterns
 from rest_framework import permissions
 from drf_yasg.views import get_schema_view
 from drf_yasg import openapi
+from config.health import healthz
 
 # Custom 404 error handler
 handler404 = 'web.views.custom_404'
@@ -29,6 +30,7 @@ schema_view = get_schema_view(
 # MAIN ROUTES
 # -----------------------------------------------------------------------------
 urlpatterns = [
+    path('healthz/', healthz, name='healthz'),
     # Interactive documentation (very useful for testing) - Outside i18n for now or included, your choice.
     # We keep it accessible without prefix or put it inside.
     # Generally API docs are in English, but we can keep them global.

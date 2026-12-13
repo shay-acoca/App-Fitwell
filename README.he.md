@@ -81,6 +81,15 @@ python manage.py runserver      # http://localhost:8000
 
 <div dir="rtl">
 
+### עם Docker ‏(Django + PostgreSQL 16)
+
+```bash
+cp .env.docker.example .env     # למלא SECRET_KEY ו-POSTGRES_PASSWORD
+docker compose up --build       # http://localhost:8000 · תיעוד API: ‏/swagger/ · בריאות: ‏/healthz/
+```
+
+האימג׳ מריץ gunicorn כמשתמש ללא הרשאות root, מריץ מיגרציות בהפעלה וטוען תוכן דמו. הסביבה הזו מגישה HTTP רגיל לשימוש מקומי בלבד (`SECURE_SSL=False`); בפרודקשן נשארים HTTPS, ‏HSTS ו-cookies מאובטחים.
+
 ## בדיקות
 
 </div>
@@ -92,7 +101,7 @@ python manage.py test api web
 
 <div dir="rtl">
 
-73 בדיקות מכסות את ה-API, הדפים העיקריים, חשבונות הדמו וההגנה על חשבונות ברירת מחדל. GitHub Actions מריץ אותן בכל push, ו-CodeQL סורק את קוד ה-Python וה-JavaScript.
+83 בדיקות מכסות את ה-API, הדפים העיקריים, חשבונות הדמו וההגנה על חשבונות ברירת מחדל. GitHub Actions מריץ אותן בכל push, ו-CodeQL סורק את קוד ה-Python וה-JavaScript.
 
 ## מצב הפרויקט
 

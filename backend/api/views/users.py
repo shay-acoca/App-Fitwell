@@ -3,6 +3,7 @@ from django.http import HttpResponse
 from rest_framework import viewsets, permissions, status, filters
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from api.throttling import SharedScopedRateThrottle
 from api.models import User
 from api.serializers import UserSerializer
 
@@ -17,6 +18,13 @@ class UserViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
     filter_backends = [filters.SearchFilter]
     search_fields = ['username', 'email']
+
+    def get_throttles(self):
+        # Account creation has its own rate ('register', 10 per hour by default).
+        if self.action == 'register':
+            self.throttle_scope = 'register'
+            return [SharedScopedRateThrottle()]
+        return super().get_throttles()
 
     def get_permissions(self):
         # Anyone can register, no need to be connected.

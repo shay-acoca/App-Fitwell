@@ -13,6 +13,7 @@ from api.models import User
 from api.services.gamification import check_and_award_badges
 from api.services.demo import create_demo_user
 from api.signals import get_client_ip
+from web import login_guard
 
 DEMO_STARTS_PER_HOUR = 10
 
@@ -22,15 +23,21 @@ def login_view(request):
     Updates streak on login.
     """
     if request.method == 'POST':
+        email = request.POST.get('username', '')
+        if login_guard.is_locked(request, email):
+            messages.error(request, _("Trop de tentatives échouées. Réessaie dans 15 minutes."))
+            return render(request, 'web/login.html', {'form': CustomAuthenticationForm()}, status=429)
         form = CustomAuthenticationForm(request, data=request.POST)
         if form.is_valid():
             user = form.get_user()
+            login_guard.clear_failures(request, email)
             login(request, user)
             # Update Streak on Login
             if hasattr(user, 'stats'):
                 user.stats.update_streak()
             return redirect('home')
         else:
+            login_guard.register_failure(request, email)
             messages.error(request, _("Invalid credentials."))
     else:
         form = CustomAuthenticationForm()
