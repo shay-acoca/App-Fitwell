@@ -6,6 +6,10 @@
 
 Une application web de sport et de nutrition construite avec Django. Entraînements, repas, programme personnel et progression dans un seul compte.
 
+<a href="https://app-fitwell.onrender.com"><img src="docs/screenshot.jpg" alt="Page d'accueil de FitWell" width="100%"></a>
+
+**[Démo en ligne → app-fitwell.onrender.com](https://app-fitwell.onrender.com)** · serveur gratuit : la première visite peut prendre une minute, puis « Essayer la démo »
+
 ## Présentation
 
 On suit souvent le sport dans une application, l'alimentation dans une autre, et la motivation nulle part. FitWell réunit les trois. Un nouvel utilisateur répond à quatre questions, reçoit un premier programme, puis enregistre ses séances et ses habitudes. L'application en tire des graphiques, des niveaux et des badges.

@@ -6,6 +6,10 @@
 
 A fitness and nutrition web app built with Django. Workouts, meals, a personal plan and progress live in one account.
 
+<a href="https://app-fitwell.onrender.com"><img src="docs/screenshot.jpg" alt="FitWell home page" width="100%"></a>
+
+**[Live demo → app-fitwell.onrender.com](https://app-fitwell.onrender.com)** · free server: the first visit can take up to a minute, then press Try the demo
+
 ## Overview
 
 Most people track training in one app, food in another and motivation nowhere. FitWell puts the three in the same place. A new user answers four questions, gets a first plan, then logs workouts and daily habits. The app turns those logs into charts, levels and badges.
