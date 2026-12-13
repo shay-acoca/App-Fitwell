@@ -13,6 +13,8 @@ class WellnessPlanViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return WellnessPlan.objects.none()
         return WellnessPlan.objects.filter(user=self.request.user).order_by('-created_at')
 
     def perform_create(self, serializer):

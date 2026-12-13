@@ -22,6 +22,7 @@ if [ -n "${NEON_DATABASE_URL:-}" ] && [ "${DATABASE_URL:-}" != "$NEON_DATABASE_U
 fi
 
 python manage.py migrate
+python manage.py createcachetable
 
 python manage.py seed_db || true
 python manage.py seed_exercises || true

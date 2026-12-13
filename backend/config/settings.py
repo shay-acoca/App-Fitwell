@@ -19,9 +19,10 @@ DEBUG = False if _FORCE_PRODUCTION else config('DEBUG', default=True, cast=bool)
 # published in this repository.
 SECRET_KEY = config('SECRET_KEY', default='')
 if not SECRET_KEY:
-    if _FORCE_PRODUCTION:
+    if _FORCE_PRODUCTION or not DEBUG:
+        # Any non-debug run (Render, Docker, another host) must bring its own key.
         from django.core.exceptions import ImproperlyConfigured
-        raise ImproperlyConfigured('SECRET_KEY is not set. Add it in Render > Environment (50+ random characters).')
+        raise ImproperlyConfigured('SECRET_KEY is not set. Set it in the environment (50+ random characters).')
     SECRET_KEY = 'django-insecure-local-development-only-never-use-in-production'
 
 # -----------------------------------------------------------------------------
@@ -61,7 +62,10 @@ CORS_ALLOW_ALL_ORIGINS = config('CORS_ALLOW_ALL_ORIGINS', default=DEBUG, cast=bo
 
 # 5. Production Security (HTTPS, HSTS, Cookies)
 import sys
-if not DEBUG and 'test' not in sys.argv:
+# SECURE_SSL=False is only for running the production image over plain HTTP on
+# your own machine (docker compose). Render and any public host keep the default.
+SECURE_SSL = config('SECURE_SSL', default=True, cast=bool)
+if not DEBUG and SECURE_SSL and 'test' not in sys.argv:
     # SSL / HTTPS
     SECURE_SSL_REDIRECT = True
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
@@ -78,6 +82,11 @@ if not DEBUG and 'test' not in sys.argv:
     # XSS & Content Type
     SECURE_BROWSER_XSS_FILTER = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# Headers sent in every mode
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+X_FRAME_OPTIONS = 'DENY'
+SESSION_COOKIE_HTTPONLY = True
 
 # -----------------------------------------------------------------------------
 # LOGGING CONFIGURATION
@@ -200,7 +209,8 @@ if DATABASE_URL and DATABASE_URL.startswith(_VALID_DB_SCHEMES):
             DATABASE_URL,
             conn_max_age=600,
             conn_health_checks=True,
-            ssl_require=not DEBUG,
+            # DB_SSL_REQUIRE=False only for the local docker compose database
+            ssl_require=config('DB_SSL_REQUIRE', default=not DEBUG, cast=bool),
         )
     }
 elif DATABASE_URL:
@@ -306,7 +316,16 @@ CACHES = {
         'OPTIONS': {
             'MAX_ENTRIES': 1000
         }
-    }
+    },
+    # Counters that every gunicorn worker must share (rate limits, login lockout).
+    # Production: a database table created by `manage.py createcachetable`.
+    'shared': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'fitwell-shared',
+    } if DEBUG else {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'fitwell_shared_cache',
+    },
 }
 
 # Cache timeout settings (in seconds)
@@ -337,7 +356,30 @@ REST_FRAMEWORK = {
         'rest_framework.filters.SearchFilter',
         'rest_framework.filters.OrderingFilter',
     ),
+    # Rate limits. 'auth' covers login, 'register' account creation and
+    # 'token_refresh' refresh calls (see api/views). Counters live in the cache.
+    'DEFAULT_THROTTLE_CLASSES': (
+        'api.throttling.SharedAnonRateThrottle',
+        'api.throttling.SharedUserRateThrottle',
+    ),
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': config('THROTTLE_ANON', default='120/min'),
+        'user': config('THROTTLE_USER', default='600/min'),
+        'auth': config('THROTTLE_AUTH', default='5/min'),
+        'register': config('THROTTLE_REGISTER', default='10/hour'),
+        'token_refresh': config('THROTTLE_TOKEN_REFRESH', default='30/min'),
+    },
 }
+if 'test' in sys.argv:
+    # The suite logs in and registers many times; the throttling tests set
+    # their own low rates (api/test_security.py).
+    REST_FRAMEWORK['DEFAULT_THROTTLE_RATES'] = {k: '10000/min' for k in REST_FRAMEWORK['DEFAULT_THROTTLE_RATES']}
+
+# Web login form: lock an IP + email pair after this many failures, for this long.
+LOGIN_MAX_FAILURES = config('LOGIN_MAX_FAILURES', default=5, cast=int)
+LOGIN_LOCKOUT_SECONDS = config('LOGIN_LOCKOUT_SECONDS', default=900, cast=int)
+# Per-account limit, whatever the client IP (X-Forwarded-For can be forged): see web/login_guard.py.
+LOGIN_MAX_FAILURES_PER_ACCOUNT = config('LOGIN_MAX_FAILURES_PER_ACCOUNT', default=20, cast=int)
 
 # -----------------------------------------------------------------------------
 # CONFIGURATION JWT (Tokens)

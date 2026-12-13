@@ -23,6 +23,8 @@ class WorkoutSessionViewSet(viewsets.ModelViewSet):
         return WorkoutSessionSerializer
     
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):  # schema generation has no user
+            return WorkoutSession.objects.none()
         return WorkoutSession.objects.filter(user=self.request.user).prefetch_related('sets__exercise').order_by('-started_at')
     
     def perform_create(self, serializer):
@@ -107,6 +109,8 @@ class ExerciseSetViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
     
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return ExerciseSet.objects.none()
         return ExerciseSet.objects.filter(session__user=self.request.user).select_related('exercise', 'session')
 
 class ExerciseViewSet(viewsets.ReadOnlyModelViewSet):

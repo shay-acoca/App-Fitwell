@@ -3786,3 +3786,7 @@ msgstr "Comments are turned off in the demo."
 
 msgid "Mode démo : compte privé, supprimé 24 heures après sa création."
 msgstr "Demo mode: private account, deleted 24 hours after it was created."
+
+#: web/views/auth.py
+msgid "Trop de tentatives échouées. Réessaie dans 15 minutes."
+msgstr "Too many failed attempts. Try again in 15 minutes."

@@ -67,6 +67,15 @@ python manage.py migrate
 python manage.py runserver      # http://localhost:8000
 ```
 
+### With Docker (Django + PostgreSQL 16)
+
+```bash
+cp .env.docker.example .env     # set SECRET_KEY and POSTGRES_PASSWORD
+docker compose up --build       # http://localhost:8000 · API docs: /swagger/ · health: /healthz/
+```
+
+The image runs gunicorn as a non-root user, applies migrations on start and loads the demo content (`SEED_DEMO_DATA=true`). The stack serves plain HTTP for local use only (`SECURE_SSL=False`); production keeps HTTPS, HSTS and secure cookies.
+
 ## Testing
 
 ```bash
@@ -74,7 +83,9 @@ cd backend
 python manage.py test api web
 ```
 
-73 tests cover the API, the main web pages, the demo accounts and the protection of default accounts. GitHub Actions runs them on every push, and CodeQL scans the Python and JavaScript code.
+90 tests cover the API (including login by email or username), the main web pages, the demo accounts, the protection of default accounts, rate limits, the login lockout (per IP and per account, so a forged X-Forwarded-For header does not bypass it) and the API schema. GitHub Actions runs them on every push, checks the production settings (`check --deploy`), builds the Docker image and starts the compose stack; CodeQL scans the Python and JavaScript code.
+
+**Security:** login is limited to 5 attempts per minute and registration to 10 per hour per IP on the API; the web login form locks an IP + email pair for 15 minutes after 5 failures. Counters are shared by all gunicorn workers (database cache).
 
 ## Project status
 

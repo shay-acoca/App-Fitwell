@@ -67,6 +67,15 @@ python manage.py migrate
 python manage.py runserver      # http://localhost:8000
 ```
 
+### Avec Docker (Django + PostgreSQL 16)
+
+```bash
+cp .env.docker.example .env     # renseigner SECRET_KEY et POSTGRES_PASSWORD
+docker compose up --build       # http://localhost:8000 · doc API : /swagger/ · santé : /healthz/
+```
+
+L'image lance gunicorn avec un utilisateur non-root, applique les migrations au démarrage et charge le contenu de démo. Cette pile sert du HTTP simple pour un usage local uniquement (`SECURE_SSL=False`) ; la production garde HTTPS, HSTS et les cookies sécurisés.
+
 ## Tests
 
 ```bash
@@ -74,7 +83,7 @@ cd backend
 python manage.py test api web
 ```
 
-73 tests couvrent l'API, les principales pages, les comptes de démo et la protection des comptes par défaut. GitHub Actions les lance à chaque push, et CodeQL analyse le code Python et JavaScript.
+90 tests couvrent l'API, les principales pages, les comptes de démo et la protection des comptes par défaut. GitHub Actions les lance à chaque push, et CodeQL analyse le code Python et JavaScript.
 
 ## État du projet
 
